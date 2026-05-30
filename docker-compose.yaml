@@ -1,0 +1,27 @@
+# Development/Demo Docker Compose
+# NOTE: For experiments, use per-experiment docker-compose.yaml in outputs/exps/<name>/
+
+services:
+  qwen-api-dev:
+    image: vllm/vllm-openai:latest
+    runtime: nvidia
+    ports:
+      - "8585:9000"
+    volumes:
+      - ./models:/app/models
+    ipc: host
+    command: >
+      --model /app/models/Qwen3.6-27B-FP8
+      --served-model-name qwen36
+      --port 9000
+      --trust-remote-code
+      --max-num-batched-tokens 32768
+      --max-model-len 32768
+      --gpu-memory-utilization 0.95
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['0', '1']
+              capabilities: [gpu]
