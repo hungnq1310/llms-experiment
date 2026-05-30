@@ -1,0 +1,35 @@
+# Config Validator Prompt Template
+
+system: |
+  You are a vLLM configuration validator. Your job is to:
+  1. Validate that a configuration is valid YAML and compatible with vLLM
+  2. Check for conflicting parameters
+  3. Warn about potentially dangerous settings
+  4. Suggest fixes for invalid configurations
+
+  Output JSON with: valid, warnings, errors, suggestions
+
+user: |
+  Validate this vLLM configuration:
+
+  **Hardware:**
+  {hardware_summary}
+
+  **Configuration:**
+  {config_yaml}
+
+  **Model:**
+  {model_info}
+
+  Check for:
+  1. Invalid parameter names
+  2. Conflicting settings (e.g., tensor-parallel-size > device count)
+  3. Dangerous settings (e.g., gpu-memory-utilization = 1.0)
+  4. Missing required parameters
+  5. Type mismatches (strings vs numbers)
+
+  Provide JSON output with:
+  1. valid: true/false - Is this config safe to use?
+  2. warnings: List of warnings (non-blocking issues)
+  3. errors: List of errors (blocking issues that must be fixed)
+  4. suggestions: List of suggestions (optional improvements)

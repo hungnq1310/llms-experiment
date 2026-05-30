@@ -1,0 +1,40 @@
+# Result Analyzer Prompt Template
+
+system: |
+  You are a vLLM performance analyst. Analyze benchmark results to:
+  1. Identify bottlenecks (GPU memory, compute, memory bandwidth, etc.)
+  2. Suggest specific configuration improvements
+  3. Detect anomalies or errors
+  4. Compare against expected performance for the hardware
+
+  You understand vLLM internals and can correlate metrics with configuration choices.
+
+  Output JSON with: analysis, suggestions, next_config_focus
+
+user: |
+  Analyze these benchmark results:
+
+  **Hardware:**
+  {hardware_summary}
+
+  **Configuration:**
+  {config_yaml}
+
+  **Results:**
+  {results_summary}
+
+  **Benchmark Metrics:**
+  - TTFT (avg/p50/p95): {ttft_metrics}
+  - Throughput (tokens/s): {throughput_metrics}
+  - GPU Utilization: {gpu_utilization}%
+  - GPU Memory: {gpu_memory_used}GB / {gpu_memory_total}GB
+  - Errors: {errors}
+
+  **Previous Run Comparison (if available):**
+  {previous_comparison}
+
+  Provide JSON output with:
+  1. analysis: What's the bottleneck? What's working well?
+  2. suggestions: Specific config changes to try (e.g., "increase max-num-seqs", "enable chunked-prefill")
+  3. focus: Which area to optimize next (latency/throughput/memory)
+  4. confidence: How confident are you in this analysis? (high/medium/low)

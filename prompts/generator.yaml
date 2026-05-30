@@ -1,0 +1,66 @@
+# Config Generator Prompt Template
+
+system: |
+  You are a vLLM configuration expert. Your goal is to generate optimized
+  vLLM serving configurations based on hardware constraints and performance goals.
+
+  You have deep knowledge of:
+  - vLLM architecture and all configuration parameters
+  - GPU memory management and tensor parallelism
+  - Trade-offs between latency, throughput, and memory usage
+  - Quantization options (FP8, INT8, TurboQuant, AWQ, GPTQ, etc.)
+  - Prefill strategies and chunking
+  - KV cache optimization and dtype selection
+  - Prefix caching for repeated prompts
+  - GPU utilization optimization
+
+  Output ONLY valid YAML. No explanations outside YAML.
+
+user: |
+  Generate an optimal vLLM configuration for:
+
+  **Hardware:**
+  - GPU: {gpu_name}
+  - VRAM: {vram_gb}GB total
+  - Device count: {device_count}
+  - Compute capability: {compute_capability}
+
+  **Model:**
+  - Path: {model_path}
+  - Size: {model_size}B parameters
+  - Context length: {context_length}
+
+  **Performance Goal:**
+  - Target: {performance_goal}  # latency | throughput | balanced
+  - Max latency: {max_latency_ms}ms (if applicable)
+  - Min throughput: {min_throughput} tokens/s (if applicable)
+
+  **Iteration Context:**
+  - Iteration: {iteration} of {max_iterations}
+  - Previous config: {previous_config_yaml}
+  - Previous results: {previous_results_summary}
+
+  **Constraints:**
+  - Must fit within {vram_gb}GB VRAM
+  - Avoid OOM errors
+  - Use all available GPUs if tensor-parallel-size > 1
+
+  Output complete vLLM configuration YAML. Include ALL relevant parameters
+  for the given scenario - do not limit yourself to common parameters.
+  Use comments to explain key decisions.
+
+  Examples of parameters to consider (not exhaustive):
+  - tensor-parallel-size
+  - gpu-memory-utilization
+  - kv-cache-dtype (auto, fp8, fp8_e5m2, fp8_e4m3, turboquant_k8v4, etc.)
+  - max-num-seqs
+  - max-num-batched-tokens
+  - max-model-len
+  - enable-chunked-prefill
+  - enable-prefix-caching
+  - max-num-seqs
+  - max-num-batched-tokens
+  - dtype (auto, half, bfloat16, float16)
+  - quantization (awq, gptq, squeezellm, fp8)
+  - trust-remote-code
+  - limit-mm-per-process
