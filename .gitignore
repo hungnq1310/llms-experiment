@@ -1,6 +1,9 @@
 #
 .claude
-
+outputs/
+models/
+data/
+third_party/
 
 # Python
 __pypycache__/
