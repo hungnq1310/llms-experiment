@@ -3,25 +3,34 @@
 
 services:
   qwen-api-dev:
-    image: vllm/vllm-openai:latest
+    image: vllm/vllm-openai:v0.22.0-cu129-ubuntu2404
     runtime: nvidia
     ports:
       - "8585:9000"
     volumes:
-      - ./models:/app/models
+      - ./outputs/exps/qwen3-fp8-throughput/metrics:/app/configs
+      - ./models:/app/models:ro
     ipc: host
     command: >
       --model /app/models/Qwen3.6-27B-FP8
-      --served-model-name qwen36
+      --served-model-name qwen3.6
       --port 9000
       --trust-remote-code
+      --tensor-parallel-size 2
+      --gpu-memory-utilization 0.9
+      --max-model-len 128000
+      --max-num-seqs 32
       --max-num-batched-tokens 32768
-      --max-model-len 32768
-      --gpu-memory-utilization 0.95
+      --enable-chunked-prefill
+      --enable-prefix-caching
+      --disable-custom-all-reduce
+      --kv-cache-dtype turboquant_4bit_nc
+    environment:
+      - CUDA_VISIBLE_DEVICES=0,1
     deploy:
       resources:
         reservations:
           devices:
             - driver: nvidia
-              device_ids: ['0', '1']
+              count: 2
               capabilities: [gpu]
